@@ -3,140 +3,157 @@ import re
 import pygame
 from ivy.std_api import IvyInit, IvyStart, IvyStop, IvyBindMsg, IvySendMsg
 
-# --- Configuration graphique du Moteur de Fusion (Log) ---
-LARGEUR, HAUTEUR = 500, 320
+# --- Configuration graphique du Moteur de Fusion ---
+LARGEUR, HAUTEUR = 550, 400
 BLANC = (255, 255, 255)
 NOIR = (30, 30, 30)
 ROUGE = (200, 50, 50)
 VERT = (50, 200, 50)
 ORANGE = (230, 150, 30)
+BLEU = (60, 140, 230)
 
-# Durée maximale d'attente entre deux modalités (en millisecondes)
 TIMEOUT_MS = 2500
 
-# --- Structure de données de fusion ---
-etat_fusion = {
-    "action": None,
-    "forme": None,
-    "couleur": "defaut",
-    "position_x": None,
-    "position_y": None,
-    "attente_clic": False,
-    "timestamp": 0
-}
+# --- Structure de Gestion du Contexte et de la Machine à États ---
+class FusionEngine:
+    def __init__(self):
+        self.reset()
 
-def reinitialiser_fusion():
-    """Remet à zéro l'état après exécution ou expiration du délai."""
-    global etat_fusion
-    etat_fusion = {
-        "action": None,
-        "forme": None,
-        "couleur": "defaut",
-        "position_x": None,
-        "position_y": None,
-        "attente_clic": False,
-        "timestamp": 0
-    }
+    def reset(self):
+        self.etat = "S0"          # Repos
+        self.action = None        # CREER, DEPLACER, SUPPRIMER
+        self.forme = None         # rectangle, cercle, triangle, losange
+        self.couleur = "defaut"   # rouge, vert, bleu, defaut
+        self.target_id = None     # Identifiant de la forme sélectionnée
+        self.pos_x = None
+        self.pos_y = None
+        self.timestamp = 0
 
-def update_timer():
-    """Démarre le timer dès la première modalité reçue."""
-    global etat_fusion
-    if etat_fusion["timestamp"] == 0:
-        etat_fusion["timestamp"] = pygame.time.get_ticks()
+    def start_timer(self):
+        if self.timestamp == 0:
+            self.timestamp = pygame.time.get_ticks()
 
-def verifier_et_executer(force_exec=False):
-    """
-    Vérifie si les conditions d'exécution sont réunies.
-    force_exec=True est appelé quand le timeout expire (paramètres optionnels validés par défaut).
-    """
-    global etat_fusion
-
-    # 1. Action CREER
-    if etat_fusion["action"] == "CREER" and etat_fusion["forme"]:
-        # Cas complet avec position explicite
-        if etat_fusion["position_x"] is not None:
-            x, y = etat_fusion["position_x"], etat_fusion["position_y"]
-            msg = f"Palette:Creer {etat_fusion['forme']} {x} {y} {etat_fusion['couleur']}"
+    def verifier_et_executer(self, force_timeout=False):
+        # S7 : Objet fini -> Création
+        if self.etat == "S7" or (force_timeout and self.action == "CREER" and self.forme):
+            x = self.pos_x if self.pos_x is not None else 250
+            y = self.pos_y if self.pos_y is not None else 250
+            msg = f"Palette:CreerForme {self.forme} {x} {y} {self.couleur}"
             IvySendMsg(msg)
-            print(f"\n[FUSION REUSSIE] -> {msg}")
-            reinitialiser_fusion()
-        # Cas où la position est omise (timeout écoulé sans clic demandé)
-        elif force_exec and not etat_fusion["attente_clic"]:
-            x, y = 250, 250  # Position centrale par défaut
-            msg = f"Palette:Creer {etat_fusion['forme']} {x} {y} {etat_fusion['couleur']}"
-            IvySendMsg(msg)
-            print(f"\n[FUSION REUSSIE (Position par défaut)] -> {msg}")
-            reinitialiser_fusion()
+            print(f"\n[FUSION REUSSIE - CREER] -> {msg}")
+            self.reset()
 
-    # 2. Action DEPLACER
-    elif etat_fusion["action"] == "DEPLACER" and etat_fusion["position_x"] is not None:
-        msg = f"Palette:Deplacer {etat_fusion['position_x']} {etat_fusion['position_y']}"
-        IvySendMsg(msg)
-        print(f"\n[FUSION REUSSIE] -> {msg}")
-        reinitialiser_fusion()
+        # S10 : État intermédiaire déplacement -> Déplacement
+        elif self.etat == "S10" or (force_timeout and self.action == "DEPLACER" and self.pos_x is not None):
+            if self.target_id is not None:
+                msg = f"Palette:DeplacerForme id={self.target_id} x={self.pos_x} y={self.pos_y}"
+            else:
+                msg = f"Palette:Deplacer {self.pos_x} {self.pos_y}"
+            IvySendMsg(msg)
+            print(f"\n[FUSION REUSSIE - DEPLACER] -> {msg}")
+            self.reset()
+
+        # S3 : Mode supprimer -> Suppression
+        elif self.etat == "S3" and (force_timeout or self.target_id is not None):
+            if self.target_id is not None:
+                msg = f"Palette:SupprimerForme id={self.target_id}"
+            else:
+                msg = "Palette:Supprimer"
+            IvySendMsg(msg)
+            print(f"\n[FUSION REUSSIE - SUPPRIMER] -> {msg}")
+            self.reset()
+
+fusion = FusionEngine()
 
 # --- Callbacks Ivy ---
 def on_parole(agent, *args):
-    """Reçoit la commande reconnue par sra5."""
-    global etat_fusion
     texte = args[0].lower().strip()
     print(f"[Modalité Parole] Reçu : {texte}")
-    update_timer()
+    fusion.start_timer()
 
-    # Détection de l'action
-    if any(k in texte for k in ["creer", "créer", "crée", "dessine", "dessiner"]):
-        etat_fusion["action"] = "CREER"
-    elif any(k in texte for k in ["deplacer", "déplacer", "déplace", "bouge", "mets"]):
-        etat_fusion["action"] = "DEPLACER"
+    # Détection de l'action depuis S0
+    if fusion.etat == "S0":
+        if any(k in texte for k in ["creer", "créer", "crée", "dessine", "dessiner"]):
+            fusion.action = "CREER"
+            fusion.etat = "S2"
+        elif any(k in texte for k in ["deplacer", "déplacer", "déplace", "bouge", "mets"]):
+            fusion.action = "DEPLACER"
+            fusion.etat = "S1"
+        elif any(k in texte for k in ["supprimer", "effacer", "enlever"]):
+            fusion.action = "SUPPRIMER"
+            fusion.etat = "S3"
 
-    # Détection de la forme
-    for f in ["rectangle", "cercle", "triangle", "losange", "rond", "ellipse"]:
-        if f in texte:
-            etat_fusion["forme"] = "cercle" if f in ["rond", "ellipse"] else f
-
-    # Détection de la couleur
+    # Détection de la couleur (Transitions vers S5 ou S6)
     for c in ["rouge", "vert", "bleu"]:
         if c in texte:
-            etat_fusion["couleur"] = c
+            fusion.couleur = c
+            if fusion.etat == "S2":
+                fusion.etat = "S5"
+            elif fusion.etat == "S4":
+                fusion.etat = "S6"
 
-    # Intention de pointage explicite
-    if any(p in texte for p in ["ici", "là", "cet endroit"]):
-        etat_fusion["attente_clic"] = True
+    # Secours vocal pour la forme si reconnue par sra5
+    for f in ["rectangle", "cercle", "triangle", "losange", "rond", "ellipse"]:
+        if f in texte:
+            fusion.forme = "cercle" if f in ["rond", "ellipse"] else f
+            if fusion.etat == "S2":
+                fusion.etat = "S4"
+            elif fusion.etat == "S5":
+                fusion.etat = "S6"
 
-    verifier_et_executer()
+    fusion.verifier_et_executer()
 
 def on_geste(agent, *args):
-    """Reçoit la forme reconnue par OneDollarIvy."""
-    global etat_fusion
     forme = args[0].lower().strip()
     print(f"[Modalité Geste] Forme reçue : {forme}")
-    update_timer()
+    fusion.start_timer()
 
-    etat_fusion["forme"] = forme
-    verifier_et_executer()
+    fusion.forme = forme
+    if fusion.etat == "S2":
+        fusion.etat = "S4"
+    elif fusion.etat == "S5":
+        fusion.etat = "S6"
 
-def on_clic(agent, *args):
-    """Reçoit les coordonnées du clic sur la palette."""
-    global etat_fusion
+    fusion.verifier_et_executer()
+
+def on_clic_pos(agent, *args):
     x, y = int(args[0]), int(args[1])
-    print(f"[Modalité Pointage] Clic en X:{x} Y:{y}")
+    print(f"[Modalité Pointage] Clic Pos X:{x} Y:{y}")
+    fusion.start_timer()
 
-    # Accepte le clic si on attendait un pointage ou si une action est en cours
-    if etat_fusion["attente_clic"] or etat_fusion["action"] is not None:
-        etat_fusion["position_x"] = x
-        etat_fusion["position_y"] = y
-        update_timer()
-        verifier_et_executer()
+    fusion.pos_x, fusion.pos_y = x, y
+    if fusion.etat == "S6":
+        fusion.etat = "S7"
+    elif fusion.etat == "S1":
+        fusion.etat = "S9"
+    elif fusion.etat == "S8":
+        fusion.etat = "S10"
+
+    fusion.verifier_et_executer()
+
+def on_clic_select(agent, *args):
+    target_id = int(args[0])
+    print(f"[Modalité Pointage] Clic Sélection ID:{target_id}")
+    fusion.start_timer()
+
+    fusion.target_id = target_id
+    if fusion.etat == "S1":
+        fusion.etat = "S8"
+    elif fusion.etat == "S9":
+        fusion.etat = "S10"
+
+    fusion.verifier_et_executer()
 
 # --- Initialisation Ivy ---
 IvyInit("MoteurFusion", "Prêt", 0)
 IvyStart("127.255.255.255:2010")
 
-IvyBindMsg(on_parole, "^sra5 Parsed='(.*?)'")
+IvyBindMsg(on_parole, r"^sra5 Parsed='(.*?)'")
 IvyBindMsg(on_geste, r"^1_Recognizer gesture=(.*)")
-IvyBindMsg(on_clic, r"^Palette Clic x=(\d+) y=(\d+)")
+IvyBindMsg(on_clic_pos, r"^Palette Clic x=(\d+) y=(\d+)")
+IvyBindMsg(on_clic_select, r"^Palette Select id=(\d+)")
 
-# --- Initialisation Pygame ---
+# --- Interface Pygame ---
 pygame.init()
 fenetre = pygame.display.set_mode((LARGEUR, HAUTEUR))
 pygame.display.set_caption("Moteur de Fusion Multimodale")
@@ -145,35 +162,34 @@ horloge = pygame.time.Clock()
 
 def dessiner_interface():
     fenetre.fill(NOIR)
-    titre = police.render("--- ÉTAT DE LA FUSION ---", True, BLANC)
-    fenetre.blit(titre, (140, 15))
+    titre = police.render("--- ÉTAT DU MOTEUR DE FUSION ---", True, BLEU)
+    fenetre.blit(titre, (120, 15))
 
     y_offset = 55
     elements = [
-        ("ACTION", etat_fusion["action"]),
-        ("FORME", etat_fusion["forme"]),
-        ("COULEUR", etat_fusion["couleur"]),
-        ("POS X", etat_fusion["position_x"]),
-        ("POS Y", etat_fusion["position_y"]),
-        ("ATTENTE CLIC", etat_fusion["attente_clic"])
+        ("ÉTAT COURANT", fusion.etat),
+        ("ACTION", fusion.action),
+        ("FORME", fusion.forme),
+        ("COULEUR", fusion.couleur),
+        ("TARGET ID", fusion.target_id),
+        ("POS X, Y", f"{fusion.pos_x}, {fusion.pos_y}" if fusion.pos_x else None)
     ]
 
     for label, val in elements:
-        col = VERT if val not in [None, False] else ROUGE
+        col = VERT if val not in [None, "defaut"] else ROUGE
         if label == "COULEUR" and val == "defaut":
             col = BLANC
         txt = police.render(f"{label} : {val}", True, col)
         fenetre.blit(txt, (40, y_offset))
         y_offset += 30
 
-    # Affichage de la jauge temporelle
-    if etat_fusion["timestamp"] > 0:
-        ecoule = pygame.time.get_ticks() - etat_fusion["timestamp"]
+    if fusion.timestamp > 0:
+        ecoule = pygame.time.get_ticks() - fusion.timestamp
         restant = max(0, TIMEOUT_MS - ecoule)
-        txt_timer = police.render(f"Timeout : {restant} ms", True, ORANGE)
-        fenetre.blit(txt_timer, (40, y_offset + 10))
+        txt_timer = police.render(f"Timeout (Time) : {restant} ms", True, ORANGE)
+        fenetre.blit(txt_timer, (40, y_offset + 15))
 
-# --- Boucle principale ---
+# --- Boucle Principale ---
 try:
     en_cours = True
     while en_cours:
@@ -183,13 +199,12 @@ try:
             if event.type == pygame.QUIT:
                 en_cours = False
 
-        # Gestion du timeout multimodal
-        if etat_fusion["timestamp"] > 0:
-            if maintenant - etat_fusion["timestamp"] > TIMEOUT_MS:
-                print("[TIMEOUT] Fin de la fenêtre temporelle.")
-                # Tente une exécution avec valeurs par défaut avant reset
-                verifier_et_executer(force_exec=True)
-                reinitialiser_fusion()
+        # Gestion de l'événement temporel (Time)
+        if fusion.timestamp > 0:
+            if maintenant - fusion.timestamp > TIMEOUT_MS:
+                print(f"[TIMEOUT / TIME] Expiration du délai dans l'état {fusion.etat}.")
+                fusion.verifier_et_executer(force_timeout=True)
+                fusion.reset()
 
         dessiner_interface()
         pygame.display.flip()

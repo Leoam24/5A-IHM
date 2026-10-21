@@ -1,107 +1,77 @@
-<?xml version="1.0" encoding="iso-8859-1"?>
-<!DOCTYPE grammar PUBLIC "-//W3C//DTD GRAMMAR 1.0//EN"
-                "http://www.w3.org/TR/speech-grammar/grammar.dtd">
-<grammar version="1.0" xml:lang="fr-FR" mode="voice" root="commande"
-         xmlns="http://www.w3.org/2001/06/grammar">
+<?xml version="1.0" encoding="utf-8"?>
+<grammar version="1.0" xml:lang="fr-FR" mode="voice" root="commande" xmlns="http://www.w3.org/2001/06/grammar" tag-format="semantics/1.0">
 
+  <!-- Règle principale -->
   <rule id="commande" scope="public">
     <one-of>
-      <item><ruleref uri="#creation"/></item>
-      <item><ruleref uri="#deplacement"/></item>
+      <item> <ruleref uri="#action_creer"/> </item>
+      <item> <ruleref uri="#action_deplacer"/> </item>
+      <item> <ruleref uri="#action_supprimer"/> </item>
+      <item> <ruleref uri="#couleur"/> </item>
+      <item> <ruleref uri="#designation"/> </item>
     </one-of>
   </rule>
 
-  <rule id="creation">
+  <!-- Règle de création -->
+  <rule id="action_creer">
     <one-of>
-      <item> creer </item>
+      <item> créer </item>
+      <item> crée </item>
       <item> dessiner </item>
       <item> dessine </item>
+      <item> ajoute </item>
     </one-of>
-    
     <item repeat="0-1">
-      <one-of>
-        <item> un </item>
-        <item> une </item>
-      </one-of>
+      <ruleref uri="#couleur"/>
     </item>
-    
     <item repeat="0-1">
-      <ruleref uri="#forme"/>
-    </item>
-    
-    <item repeat="0-1">
-      <one-of>
-        <item>
-          <ruleref uri="#couleur"/>
-          <item repeat="0-1"><ruleref uri="#position"/></item>
-        </item>
-        <item>
-          <ruleref uri="#position"/>
-          <item repeat="0-1"><ruleref uri="#couleur"/></item>
-        </item>
-      </one-of>
+      <ruleref uri="#designation"/>
     </item>
   </rule>
 
-  <rule id="deplacement">
+  <!-- Règle de déplacement -->
+  <rule id="action_deplacer">
     <one-of>
-      <item> deplacer </item>
+      <item> déplacer </item>
+      <item> déplace </item>
       <item> bouger </item>
       <item> bouge </item>
       <item> mets </item>
+      <item> mets ça </item>
     </one-of>
-    
     <item repeat="0-1">
-      <one-of>
-        <item> ce </item>
-        <item> cet </item>
-        <item> cette </item>
-        <item> ca </item>
-        <item> cet objet </item>
-      </one-of>
-    </item>
-    
-    <item repeat="0-1">
-      <ruleref uri="#forme"/>
-    </item>
-    
-    <item repeat="0-1">
-      <one-of>
-        <item>
-          <ruleref uri="#couleur"/>
-          <item repeat="0-1"><ruleref uri="#position"/></item>
-        </item>
-        <item>
-          <ruleref uri="#position"/>
-          <item repeat="0-1"><ruleref uri="#couleur"/></item>
-        </item>
-      </one-of>
+      <ruleref uri="#designation"/>
     </item>
   </rule>
 
-  <rule id="forme">
+  <!-- Règle de suppression -->
+  <rule id="action_supprimer">
     <one-of>
-      <item> rectangle </item>
-      <item> cercle </item>
-      <item> rond </item>
-      <item> ellipse </item>
-      <item> triangle </item>
-      <item> losange </item>
+      <item> supprimer </item>
+      <item> supprime </item>
+      <item> effacer </item>
+      <item> enlever </item>
     </one-of>
   </rule>
 
+  <!-- Couleurs supportées -->
   <rule id="couleur">
     <one-of>
       <item> rouge </item>
       <item> vert </item>
       <item> bleu </item>
+      <item> de cette couleur </item>
     </one-of>
   </rule>
 
-  <rule id="position">
+  <!-- Désignations déictiques -->
+  <rule id="designation">
     <one-of>
       <item> ici </item>
-      <item> a cet endroit </item>
+      <item> là </item>
+      <item> cet endroit </item>
+      <item> cet objet </item>
     </one-of>
   </rule>
+
 </grammar>
