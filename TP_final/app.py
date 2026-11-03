@@ -4,10 +4,31 @@ import sys
 import time
 import math
 import tkinter as tk
+
+import socket
+import unicodedata
+
+# --- FIX UNICODE DECODE ERROR POUR SRA5 / IVY ---
+class SafeBytes(bytes):
+    def decode(self, encoding='utf-8', errors='strict'):
+        try:
+            return super().decode(encoding, errors)
+        except UnicodeDecodeError:
+            # Fallback vers latin-1 pour gérer les accents Windows CP1252 sans erreur
+            return super().decode('latin-1', errors='replace')
+
+_orig_recv = socket.socket.recv
+def _safe_recv(self, bufsize, flags=0):
+    data = _orig_recv(self, bufsize, flags)
+    return SafeBytes(data)
+
+socket.socket.recv = _safe_recv
+# ------------------------------------------------
+
 from ivy.std_api import IvyInit, IvyStart, IvyStop, IvyBindMsg, IvySendMsg
 from ndollar import NDollarRecognizer, Point
 
-TIMEOUT_MS = 5000  # Expiration du délai de fusion (5 secondes)
+TIMEOUT_MS = 10000  # Expiration du délai de fusion (5 secondes)
 
 COULEURS_MAP = {
     "rouge": "#E74C3C",
@@ -217,36 +238,45 @@ def deplacer_forme_visuelle(item_id, new_x, new_y):
         print(f"Erreur déplacement visuel : {e}")
 
 # ==========================================
-# 4. CALLBACKS IVY (PAROLE, GESTE, POINTAGE)
-# ==========================================
+def normaliser_texte(texte):
+    """ Supprime les accents et met en minuscules """
+    nfkd = unicodedata.normalize('NFD', texte.lower())
+    return "".join([c for c in nfkd if not unicodedata.combining(c)])
+
 def on_parole(agent, *args):
-    # args[0] contient tout ce qui suit "sra5 "
-    message_brut = args[0].lower().strip()
-    print(f"\n[DEBUG SRA5 BRUT] -> {message_brut}")
-    fusion.start_timer()
+    if not args or not args[0].strip():
+        return
 
-    # Nettoyage pour extraire les mots-clés
-    # Gère les formats : "Parsed=creer", "Parsed='creer'", ou "creer"
-    texte = message_brut.replace("parsed=", "").replace("'", "").strip()
-    lbl_parole_info.config(text=f"Vocal reçu : \"{texte}\"", fg="#9B59B6")
+    texte_brut = args[0]
+    texte = normaliser_texte(texte_brut)
+    print(f"[DEBUG SRA5 REÇU] '{texte}'")
 
-    # --- Détection de l'action ---
-    if any(k in texte for k in ["creer", "créer", "crée", "dessine", "ajoute"]):
+    action_trouvee = False
+
+    # 1. DÉTECTION DE L'ACTION
+    if any(k in texte for k in ["supprimer", "supprime", "effacer", "enlever", "retirer"]):
+        fusion.action = "SUPPRIMER"
+        fusion.etat = "S3"
+        action_trouvee = True
+        lbl_parole_info.config(text="Parole SRA5 : \"supprimer\"", fg="#9B59B6")
+
+    elif any(k in texte for k in ["creer", "cree", "dessine", "ajoute", "ajouter"]):
         fusion.action = "CREER"
         if fusion.etat == "S0":
             fusion.etat = "S2"
+        action_trouvee = True
+        lbl_parole_info.config(text="Parole SRA5 : \"creer\"", fg="#9B59B6")
 
-    elif any(k in texte for k in ["deplacer", "déplacer", "déplace", "bouge", "met"]):
+    elif any(k in texte for k in ["deplacer", "deplace", "bouger", "bouge", "mets", "met"]):
         fusion.action = "DEPLACER"
         if fusion.etat == "S0":
             fusion.etat = "S1"
+        elif fusion.etat == "S9":
+            fusion.etat = "S10"
+        action_trouvee = True
+        lbl_parole_info.config(text="Parole SRA5 : \"deplacer\"", fg="#9B59B6")
 
-    elif any(k in texte for k in ["supprimer", "effacer", "enlever", "retirer"]):
-        fusion.action = "SUPPRIMER"
-        if fusion.etat == "S0":
-            fusion.etat = "S3"
-
-    # --- Détection de la couleur ---
+    # 2. DÉTECTION DE LA COULEUR
     for c in ["rouge", "vert", "bleu"]:
         if c in texte:
             fusion.couleur = c
@@ -255,16 +285,10 @@ def on_parole(agent, *args):
             elif fusion.etat == "S4":
                 fusion.etat = "S6"
 
-    # --- Détection de la forme ---
-    for f in ["rectangle", "cercle", "triangle", "losange", "rond"]:
-        if f in texte:
-            fusion.forme = "cercle" if f == "rond" else f
-            if fusion.etat == "S2":
-                fusion.etat = "S4"
-            elif fusion.etat == "S5":
-                fusion.etat = "S6"
-
-    fusion.verifier_et_executer()
+    # Lancement du timer seulement si une action/couleur valide est reconnue
+    if action_trouvee or fusion.couleur != "defaut":
+        fusion.start_timer()
+        fusion.verifier_et_executer()
 
 def on_geste(agent, *args):
     forme = args[0].lower().strip()
@@ -387,7 +411,7 @@ lbl_timer.pack(pady=5)
 IvyInit("PaletteMultimodaleComplete", "Prêt", 0)
 IvyStart("127.255.255.255:2010")
 
-IvyBindMsg(on_parole, r"^sra5 Parsed='?(.*?)'?(?:\s+Confidence=.*)?$")
+IvyBindMsg(on_parole, r"^sra5 (.*)")
 IvyBindMsg(on_geste, r"^(?:NDollarIvy Recognized=|1_Recognizer gesture=)(\w+)")
 IvyBindMsg(on_clic_pos, r"^Palette Clic x=(\d+) y=(\d+)")
 IvyBindMsg(on_clic_select, r"^Palette Select id=(\d+)")
