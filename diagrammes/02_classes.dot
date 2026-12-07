@@ -1,0 +1,25 @@
+digraph G {
+graph [bgcolor="white", pad="0.25", nodesep="0.32", ranksep="0.45"];
+node [fontname="Arial", fontsize=14, shape=box, style="rounded,filled", fillcolor="#f4f7fa", color="#46627a", margin="0.16,0.10"];
+edge [fontname="Arial", fontsize=12, color="#526676", arrowsize=0.8];
+rankdir=TB;
+node [shape=record,style=filled];
+app [label="{app.py (module)|fusion : FusionEngine\lgesture_manager : GestureCanvasManager\lroot, canvas_palette, labels : Tkinter\l|on_parole(), on_geste(), on_clic_*()\lgerer_clic_palette(), update_gui()\lcreer_forme_visuelle(), deplacer_forme_visuelle()\l}",fillcolor="#e3edf6"];
+fus [label="{FusionEngine|etat, action, forme, couleur\ltarget_id, pos_x, pos_y, timestamp\l|reset()\lstart_timer()\lverifier_et_executer(force_timeout=False)\l}"];
+gc [label="{GestureCanvasManager|canvas, recognizer, dict_file\lcandidate_strokes, current_stroke, timer_id\l|load_templates(), generate_default_templates()\lon_press(), on_drag(), on_release()\lreconnaître_geste()\l}"];
+nd [label="{NDollarRecognizer|templates : list\lnum_points=96, size=250.0\lhalf_diagonal\l|add_template(name, strokes)\lrecognize(candidate_strokes)\l}"];
+mt [label="{MultistrokeTemplate|name\lprocessed_unistrokes : list\l|__init__(name, strokes, num_points, size)\l}"];
+pt [label="{Point|x\ly\l|__init__(x, y)\l}"];
+safe [label="{SafeBytes|decode(encoding, errors)\l}"];
+bytes [label="bytes (Python)",fillcolor="#ffffff"];
+app -> fus [label="instance globale 1",arrowhead=vee];
+app -> gc [label="instance globale 1",arrowhead=vee];
+gc -> nd [dir=both,arrowtail=diamond,arrowhead=none,label="1"];
+nd -> mt [dir=both,arrowtail=diamond,arrowhead=none,label="0..*"];
+mt -> pt [label="points normalisés 0..*",arrowhead=vee];
+gc -> pt [label="points saisis 0..*",arrowhead=vee];
+app -> safe [style=dashed,label="adaptation socket.recv"];
+safe -> bytes [arrowhead=empty,label="hérite"];
+{rank=same; fus; gc; safe;}
+
+}

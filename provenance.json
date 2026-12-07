@@ -1,0 +1,121 @@
+{
+  "repository": "https://github.com/Leoam24/5A-IHM",
+  "commit": "c6306b91a325d0235d5ebe2938d9a7bbc7e28f4d",
+  "retrieved": "2026-12-06",
+  "files": [
+    {
+      "source": "TP_final/app.py",
+      "git_blob_sha1": "90d44afe644636d9b7b8a709c04a44f6ff31b644",
+      "sha256": "4b8a4088672b99e18b3ebaeae62ff233878de347cb2e5133e463ce9a01112052",
+      "bytes": 17326
+    },
+    {
+      "source": "TP_final/ndollar.py",
+      "git_blob_sha1": "486f80bacc1564da542a2f024ad84f77112ecfa7",
+      "sha256": "fac2263ff35b7910d289d170819b88b7a134169b890d6bc4c234421c76daa244",
+      "bytes": 7262
+    },
+    {
+      "source": "TP_final/readme.md",
+      "git_blob_sha1": "fa8966504ff4989f76e17700844adea7f5c725a0",
+      "sha256": "86d4af0d3165ffc8e5139eaad709512b20038a9bfd3d0b65c64e8f4109075f63",
+      "bytes": 2218
+    },
+    {
+      "source": "TP_final/multimodal.grxml",
+      "git_blob_sha1": "2a7438de520f70ac596b1ebd289241db120b57ba",
+      "sha256": "1444baa520e98c043752113a3386909d7c3a730884c09b3a3a27a5b90b0eb9ea",
+      "bytes": 2407
+    },
+    {
+      "source": "TP_final/README_ppilot5.txt",
+      "git_blob_sha1": "0a03167bfade69902955e00034029143b8823f79",
+      "sha256": "7c6adc76c87e38ebe706299c16defbbe4930a2c0d0c8b0536a90a87d64165441",
+      "bytes": 1721
+    },
+    {
+      "source": "TP_final/ivyprobe.py",
+      "git_blob_sha1": "adb5790bee7940ee7acfa4cf97864796ddb89b36",
+      "sha256": "17b9346e0958a2a6fa2bcd61f12081384504baf18fdf4110326d2bdafcbc569e",
+      "bytes": 10968
+    },
+    {
+      "source": "TP_final/David.bat",
+      "git_blob_sha1": "ea3618e8cb0b1eacadff67ff914bcf582d4ed83a",
+      "sha256": "94c08d5e7bf86a74143ce9eac01ce9c9af1466efc0c54df689035e4e063fb277",
+      "bytes": 69
+    },
+    {
+      "source": "TP_final/ppilot5.bat",
+      "git_blob_sha1": "07a60ae01b5b07114eb88d3d777899d2463a4837",
+      "sha256": "0b64b74987678ded45ab0292fa0409580fa060bdf1b028c9e59b28ad7257aac5",
+      "bytes": 38
+    },
+    {
+      "source": "TP_final/sra5_on.bat",
+      "git_blob_sha1": "f07d091f80a7ac4613be276668bb1726fd5858b9",
+      "sha256": "67290bf0d1a10452fc2c69de5da9268be6f9a4f9c3ac22a3f4b9c2758a9deef6",
+      "bytes": 51
+    },
+    {
+      "source": "TP_final/Ivy.dll",
+      "git_blob_sha1": "8fb372c12f8c6c371784fb4b932c0481663a238b",
+      "sha256": "9dffb8d3cbbc5fab25ff78290281649c25cdb5f6ebf62f2fe35c584c11bfac06",
+      "bytes": 65536
+    },
+    {
+      "source": "TP_final/ppilot5.exe",
+      "git_blob_sha1": "0592235f2f14d9083780ce8803641ca2da8c16d2",
+      "sha256": "4d18d4fa57a1c6a167e07f7185460ef29270a69f38265371fdb50a01c85c845c",
+      "bytes": 22528
+    },
+    {
+      "source": "TP_final/sra5.exe",
+      "git_blob_sha1": "ddefa880fedea079e090c929a361ebaa968b6b72",
+      "sha256": "8ffc58fde22083c4595f6362e93edda089f4279952256eff31fec3635605e15d",
+      "bytes": 19968
+    },
+    {
+      "source": "TP_final/gestures.pickle",
+      "git_blob_sha1": "896fb702f6c5a4d908249517bbcc481c98a841b1",
+      "sha256": "f3f55aa3e50986f1b4c57f98331ede007a4667ccf80b1809cd381ca853b30beb",
+      "bytes": 20544
+    },
+    {
+      "source": "README.md",
+      "git_blob_sha1": "7a8e44aa603b3381e10dd7f863f5f9127bb66868",
+      "sha256": "9626bf7410405c2725b9584436693fa791dbd3f4054bf1ab9a8c477130655d15",
+      "bytes": 2025
+    },
+    {
+      "source": "TP1/venv/Lib/site-packages/ivy/__init__.py",
+      "git_blob_sha1": "4e33e212d60161aa0833be8a0f6b8094d17a279b",
+      "sha256": "f40304757e063e1166a1f5e551a8c9257e2adc778a33aa52894657be6a09e716",
+      "bytes": 3419
+    },
+    {
+      "source": "TP1/venv/Lib/site-packages/ivy/ivy.py",
+      "git_blob_sha1": "c9a31644e79530d503b821ab1efd2bd70e4141c3",
+      "sha256": "cd178ce8ae72e2155dd68e025504a3dbf592e48815934602cde24059b8d4a7ab",
+      "bytes": 61596
+    },
+    {
+      "source": "TP1/venv/Lib/site-packages/ivy/std_api.py",
+      "git_blob_sha1": "863f9048915f83ee5ec4d7da91f9795eb1e9d8d4",
+      "sha256": "c231d3e92b261f877b95dbaee5d8e5ccda6ddc7887c6e50cc1a724adcc22408a",
+      "bytes": 13192
+    },
+    {
+      "source": "TP1/venv/Lib/site-packages/ivy_python-4.0.dist-info/LICENSE",
+      "git_blob_sha1": "6106a89b4ca911cc5a26a3492dbcd776b47054d8",
+      "sha256": "b876200948b03d1d76cb2fb3750abe386c9ab0ce12d367ab4e61ce8ee174df93",
+      "bytes": 1613
+    },
+    {
+      "source": "TP1/venv/Lib/site-packages/ivy_python-4.0.dist-info/METADATA",
+      "git_blob_sha1": "55debc589e0c7c6250016990c10b8a833e2ea0d3",
+      "sha256": "a35942dd166f8ff5eef5f59507f580c12ade5ac64c69e99bcbced62e64f401a3",
+      "bytes": 4053
+    }
+  ]
+}

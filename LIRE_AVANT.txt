@@ -1,0 +1,49 @@
+TP FINAL IHM - PALETTE MULTIMODALE
+================================
+
+1. Rapport_conception.pdf : rapport de 14 pages avec les diagrammes.
+2. Rapport_conception.md : version modifiable du texte.
+3. diagrammes : 4 chronogrammes, classes, etats, architecture et sequence.
+4. code_source : code original, dependance Ivy, tests et conditionnement.
+5. executable_windows/PaletteMultimodale : version Windows portable.
+
+DEMARRAGE
+---------
+Extraire TOUTE l'archive dans un dossier accessible en ecriture.
+Ouvrir executable_windows/PaletteMultimodale/PaletteMultimodale.exe.
+Ne pas deplacer l'executable seul : le dossier runtime est necessaire.
+
+Windows 64 bits et .NET Framework 4 compatible sont requis.
+Python 3.12.14, Tk 8.6 et Ivy 4.0 sont inclus.
+L'executable est un lanceur C# compile qui utilise le Python inclus.
+Le code metier original n'a pas ete modifie.
+
+Pour une demonstration sans microphone : ouvrir Lancer_monitoring.bat,
+attendre la connexion de PaletteMultimodaleComplete, puis suivre les
+messages de la section 11 du rapport. Les messages simulent les modalites.
+
+Pour la voix : ouvrir Lancer_reconnaissance_vocale.bat. Un microphone
+et une reconnaissance francaise compatible SRA5 doivent etre disponibles.
+Cette chaine vocale n'a pas ete testee sur le poste de demonstration.
+
+Lancer_synthese_optionnelle.bat lance PPilot5. Le code actuel de l'application
+ne produit aucun retour vocal automatique. Pour essayer PPilot5 separement,
+envoyer dans IvyProbe : ppilot5 Say="Bonjour"
+
+Les anciens scripts David.bat, ppilot5.bat et sra5_on.bat restent presents
+comme dans le depot. Utiliser les nouveaux lanceurs Lancer_*.bat decrits ici.
+Le script sra5_on.bat original vise grammar.grxml, absent de TP_final.
+
+VERSION ET VALIDATION
+--------------------
+Depot : https://github.com/Leoam24/5A-IHM/tree/main/TP_final
+Commit : c6306b91a325d0235d5ebe2938d9a7bbc7e28f4d
+Preparation : 6 decembre 2026.
+
+15 tests du moteur reussis ; test du canvas reel et lancement du runtime OK.
+Trois tests reproduisent des limites du code, sans les corriger.
+Voir VALIDATION.txt et la section 13 du rapport.
+Les sources principales ont ete verifiees par leur empreinte Git.
+provenance.json conserve les empreintes des fichiers recuperes.
+
+Auteurs : Léo AHMED MUSHTAQ & Abdel-Hakim HAYATE

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="360" viewBox="0 0 1100 360"><defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 Z" fill="#526676"/></marker></defs><rect width="100%" height="100%" fill="white"/>
+<text x="25" y="32" font-family="Arial" font-size="22" fill="#183449" text-anchor="start" font-weight="bold">Création d’un cercle rouge</text>
+<text x="25" y="58" font-family="Arial" font-size="15" fill="#536775" text-anchor="start" font-weight="normal">Temps illustratifs en secondes, non mesurés. t = 0 : premier événement accepté.</text>
+<text x="25" y="110" font-family="Arial" font-size="18" fill="#183449" text-anchor="start" font-weight="bold">Parole</text>
+<line x1="190" y1="104" x2="1030" y2="104" stroke="#d6dfe6" stroke-width="1.5"/>
+<text x="25" y="161" font-family="Arial" font-size="18" fill="#183449" text-anchor="start" font-weight="bold">Geste</text>
+<line x1="190" y1="155" x2="1030" y2="155" stroke="#d6dfe6" stroke-width="1.5"/>
+<text x="25" y="212" font-family="Arial" font-size="18" fill="#183449" text-anchor="start" font-weight="bold">Pointage</text>
+<line x1="190" y1="206" x2="1030" y2="206" stroke="#d6dfe6" stroke-width="1.5"/>
+<text x="25" y="273" font-family="Arial" font-size="18" fill="#183449" text-anchor="start" font-weight="bold">État</text>
+<line x1="190" y1="267" x2="1030" y2="267" stroke="#d6dfe6" stroke-width="1.5"/>
+<line x1="190.0" y1="80" x2="190.0" y2="302" stroke="#e1e6eb" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="190.0" y="326" font-family="Arial" font-size="15" fill="#183449" text-anchor="middle" font-weight="normal">0</text>
+<line x1="358.0" y1="80" x2="358.0" y2="302" stroke="#e1e6eb" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="358.0" y="326" font-family="Arial" font-size="15" fill="#183449" text-anchor="middle" font-weight="normal">1</text>
+<line x1="526.0" y1="80" x2="526.0" y2="302" stroke="#e1e6eb" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="526.0" y="326" font-family="Arial" font-size="15" fill="#183449" text-anchor="middle" font-weight="normal">2</text>
+<line x1="694.0" y1="80" x2="694.0" y2="302" stroke="#e1e6eb" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="694.0" y="326" font-family="Arial" font-size="15" fill="#183449" text-anchor="middle" font-weight="normal">3</text>
+<line x1="862.0" y1="80" x2="862.0" y2="302" stroke="#e1e6eb" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="862.0" y="326" font-family="Arial" font-size="15" fill="#183449" text-anchor="middle" font-weight="normal">4</text>
+<line x1="1030.0" y1="80" x2="1030.0" y2="302" stroke="#e1e6eb" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1030.0" y="326" font-family="Arial" font-size="15" fill="#183449" text-anchor="middle" font-weight="normal">5</text>
+<circle cx="190.0" cy="104" r="5" fill="#204d70"/>
+<text x="198.0" y="94" font-family="Arial" font-size="16" fill="#183449" text-anchor="start" font-weight="normal">« créer rouge »</text>
+<rect x="307.6" y="142" width="151.2" height="26" rx="6" fill="#eadff1" stroke="#9b7daa"/>
+<text x="311.6" y="135" font-family="Arial" font-size="15" fill="#183449" text-anchor="start" font-weight="normal">Tracé</text>
+<circle cx="542.8" cy="155" r="5" fill="#204d70"/>
+<text x="550.8" y="145" font-family="Arial" font-size="16" fill="#183449" text-anchor="start" font-weight="normal">Reconnaissance (+ 500 ms)</text>
+<circle cx="694.0" cy="206" r="5" fill="#204d70"/>
+<text x="702.0" y="196" font-family="Arial" font-size="16" fill="#183449" text-anchor="start" font-weight="normal">Clic (180, 100)</text>
+<rect x="190.0" y="250" width="349.79999999999995" height="34" rx="6" fill="#e3edf6" stroke="#738899"/>
+<text x="366.4" y="273" font-family="Arial" font-size="17" fill="#183449" text-anchor="middle" font-weight="bold">S5</text>
+<rect x="542.8" y="250" width="148.20000000000005" height="34" rx="6" fill="#e3edf6" stroke="#738899"/>
+<text x="618.4" y="273" font-family="Arial" font-size="17" fill="#183449" text-anchor="middle" font-weight="bold">S6</text>
+<rect x="694.0" y="250" width="333.0" height="34" rx="6" fill="#e3edf6" stroke="#738899"/>
+<text x="862.0" y="273" font-family="Arial" font-size="17" fill="#183449" text-anchor="middle" font-weight="bold">S0 après S7</text>
+<text x="1060" y="326" font-family="Arial" font-size="16" fill="#183449" text-anchor="start" font-weight="normal">s</text>
+</svg>
