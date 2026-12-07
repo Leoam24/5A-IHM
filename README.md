@@ -16,7 +16,7 @@ Dans chaque terminal, il faut se placer dans le dossier:
 `executable_windows\PaletteMultimodale` :
 
 ```bat
-cd /d "C:\chemin\vers\TP_final_livrables\executable_windows\PaletteMultimodale"
+cd /d "C:\chemin\vers\5A-IHM\executable_windows\PaletteMultimodale"
 ```
 
 Remplacer le chemin d'exemple par l'emplacement ou le dossier a été extrait.
