@@ -23,9 +23,38 @@
       <item> ajouter </item>
     </one-of>
     <tag> out = "creer"; </tag>
+
+    <!-- Mots ignorés optionnels (déterminants / mots génériques) -->
+    <item repeat="0-1">
+      <ruleref uri="#mots_ignores"/>
+    </item>
+
+    <!-- Couleur optionnelle -->
     <item repeat="0-1">
       <ruleref uri="#couleur"/>
       <tag> out = out + " " + rules.couleur; </tag>
+    </item>
+  </rule>
+
+  <!-- Mots de liaison à accepter mais ignorer dans le résultat -->
+  <rule id="mots_ignores">
+    <item repeat="0-1">
+      <one-of>
+        <item> un </item>
+        <item> une </item>
+        <item> le </item>
+        <item> la </item>
+        <item> ce </item>
+        <item> cette </item>
+      </one-of>
+    </item>
+    <item repeat="0-1">
+      <one-of>
+        <item> objet </item>
+        <item> élément </item>
+        <item> truc </item>
+        <item> forme </item>
+      </one-of>
     </item>
   </rule>
 
@@ -56,10 +85,20 @@
 
   <!-- Couleurs supportées -->
   <rule id="couleur">
+    <!-- Préfixes ignorés avant la couleur -->
+    <item repeat="0-1">
+      <one-of>
+        <item> de la couleur </item>
+        <item> de couleur </item>
+        <item> en </item>
+      </one-of>
+    </item>
     <one-of>
       <item> rouge <tag> out = "rouge"; </tag> </item>
       <item> vert <tag> out = "vert"; </tag> </item>
+      <item> verte <tag> out = "vert"; </tag> </item>
       <item> bleu <tag> out = "bleu"; </tag> </item>
+      <item> bleue <tag> out = "bleu"; </tag> </item>
       <item> de cette couleur <tag> out = "defaut"; </tag> </item>
     </one-of>
   </rule>
