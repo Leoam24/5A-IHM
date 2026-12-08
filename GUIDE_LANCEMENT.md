@@ -1,56 +1,43 @@
 # Guide de lancement
 
-## Combien de terminaux ?
+## Utilisation normale
 
-- **2 terminaux** pour utiliser l'application avec la reconnaissance vocale.
-- **3 terminaux** si on ajoute IvyProbe pour surveiller les messages et tester
-  PPilot5.
+1. Sur Windows, double-cliquez sur `executable_windows\PaletteMultimodale.exe`.
+2. L'application démarre son interface et le moteur de reconnaissance vocale.
+3. Au premier lancement, les fichiers nécessaires sont extraits dans
+   `%LOCALAPPDATA%\PaletteMultimodale`. Aucune installation de Python ni
+   ouverture de terminal n'est requise.
 
-La reconnaissance vocale est faite par **SRA5**. PPilot5 fait
-de la synthèse vocale et l'application ne lui envoie pas automatiquement de
-texte à prononcer.
+Un microphone est requis pour la voix. Si la reconnaissance vocale est
+indisponible, les gestes et les clics restent utilisables. Fermer la fenêtre
+arrête aussi le moteur vocal démarré par l'exécutable.
 
-## Préparation
+## Commandes et interactions
 
-Dans chaque terminal, il faut se placer dans le dossier:
-`executable_windows\PaletteMultimodale` :
+La grammaire accepte notamment les commandes suivantes :
 
-```bat
-cd /d "C:\chemin\vers\5A-IHM\executable_windows\PaletteMultimodale"
-```
+- **Créer** : « Crée une forme rouge », « Je voudrais dessiner une forme bleue ».
+  Tracez ensuite un cercle, rectangle, triangle ou losange dans la zone de
+  dessin, puis cliquez sur la position souhaitée dans la palette.
+- **Déplacer** : « Déplace cette forme ici ». Sélectionnez la forme dans la
+  palette, puis cliquez sur sa nouvelle position.
+- **Supprimer** : « Efface l'objet, s'il te plaît ». Sélectionnez la forme à
+  supprimer.
 
-Remplacer le chemin d'exemple par l'emplacement ou le dossier a été extrait.
+Les couleurs reconnues sont rouge, vert, bleu, orange, jaune, violet, rose,
+noir, blanc, gris, marron et turquoise. Les couleurs peuvent aussi être
+prononcées seules pour compléter une commande de création.
 
-## Terminal 1 : application
+## Dépannage
 
-```bat
-./PaletteMultimodale.exe
-```
+- Si l'application signale que la reconnaissance vocale n'a pas démarré,
+  vérifiez que le microphone est connecté, sélectionné et autorisé dans les
+  paramètres Windows.
+- En cas d'erreur de l'interface, le journal Python est écrit dans
+  `%LOCALAPPDATA%\PaletteMultimodale\application.log`.
+- IvyProbe est un outil de diagnostic et n'est pas nécessaire au fonctionnement
+  normal. PPilot5 est un moteur de synthèse vocale distinct ; il n'est pas lancé
+  par l'application et aucun texte ne lui est envoyé automatiquement.
 
-La fenêtre de la palette s'ouvre. Laisser ce terminal ouvert.
-
-## Terminal 2 : reconnaissance vocale (SRA5)
-
-```bat
-./Lancer_reconnaissance_vocale.bat
-```
-
-Un microphone et un moteur SRA5 compatible sont nécessaires. SRA5 envoie ses
-messages à l'application sur le bus Ivy `127.255.255.255:2010`.
-
-## Terminal 3 : surveillance Ivy (facultatif, IvyProbe)
-
-```bat
-./Lancer_monitoring.bat
-```
-
-Ce terminal affiche les messages du bus Ivy. Il sert au diagnostic et à
-l'envoi de la commande de test PPilot5; il n'est pas nécessaire au
-fonctionnement normal.
-
-## Exemple d'utilisation
-
-Pour créer une forme, dire « créer rouge », tracer une forme dans la zone de
-dessin, puis cliquer sur son emplacement dans la palette. Pour déplacer ou
-supprimer une forme, dis « déplacer » ou « supprimer », puis effectuer les clics
-indiqués par l'application.
+Pour reconstruire l'exécutable ou lancer les tests, consultez
+[`code_source/README.md`](code_source/README.md).

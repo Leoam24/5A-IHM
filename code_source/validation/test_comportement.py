@@ -11,6 +11,7 @@ import json
 import math
 from pathlib import Path
 import pickle
+import re
 import sys
 import time
 import unicodedata
@@ -55,7 +56,7 @@ def load_core():
     nodes = [n for n in tree.body if isinstance(n,(ast.ClassDef,ast.FunctionDef)) and n.name in names]
     nodes += [n for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id in {'COULEURS_MAP','TIMEOUT_MS'} for t in n.targets)]
     sent = []
-    env = {'time':time, 'unicodedata':unicodedata, 'IvySendMsg':sent.append, 'compteur_id':1, 'canvas_palette':Widget(), 'lbl_parole_info':Widget(), 'lbl_geste_info':Widget()}
+    env = {'time':time, 'unicodedata':unicodedata, 're':re, 'IvySendMsg':sent.append, 'compteur_id':1, 'canvas_palette':Widget(), 'lbl_parole_info':Widget(), 'lbl_geste_info':Widget()}
     exec(compile(ast.Module(body=nodes,type_ignores=[]), str(SRC/'app.py'),'exec'),env)
     env['fusion'] = env['FusionEngine']()
     return env,sent
@@ -73,6 +74,29 @@ class Behaviour(unittest.TestCase):
     def test_geste_avant_parole(self):
         self.call('on_geste','triangle'); self.call('on_parole','créer bleu'); self.call('on_clic_pos',200,100)
         self.assertEqual(self.sent[-1],'Palette:CreerForme triangle 200 100 bleu')
+    def test_couleurs_etendues(self):
+        examples = {
+            'orange': 'orange',
+            'jaunes': 'jaune',
+            'violette': 'violet',
+            'rose': 'rose',
+            'noire': 'noir',
+            'blanche': 'blanc',
+            'grise': 'gris',
+            'marrons': 'marron',
+            'turquoise': 'turquoise',
+        }
+        for spoken, canonical in examples.items():
+            with self.subTest(color=spoken):
+                self.e['fusion'].reset()
+                self.call('on_parole', f'créer une forme {spoken}')
+                self.assertEqual(self.e['fusion'].couleur, canonical)
+                shape_id = self.e['canvas_palette'].next_id
+                self.e['creer_forme_visuelle']('cercle',100,100,canonical)
+                self.assertEqual(
+                    self.e['canvas_palette'].items[shape_id]['options']['fill'],
+                    self.e['COULEURS_MAP'][canonical],
+                )
     def test_deplacement_selection_puis_position(self):
         self.call('on_parole','déplacer'); self.call('on_clic_select',1)
         self.assertEqual(self.e['fusion'].etat,'S8')

@@ -1,70 +1,45 @@
-# Guide de Lancement : Moteur de Fusion Multimodale
+# Palette multimodale
 
-Le fonctionnement complet du système (Reconnaissance vocale, Synthèse vocale, Monitoring Ivy et Application Principale) nécessite l'exécution simultanée de **4 terminaux**.
+## Utiliser l'application autonome
 
----
+Depuis la racine du dépôt, lancez `executable_windows\PaletteMultimodale.exe`.
+L'interface et SRA5 démarrent ensemble ; il n'est pas nécessaire d'installer
+Python ni d'ouvrir plusieurs terminaux. Au premier lancement, l'exécutable
+extrait ses composants dans `%LOCALAPPDATA%\PaletteMultimodale`.
 
-## 📋 Prérequis
+## Utilisation
 
-1. **Python 3.x** et environnement virtuel configuré (`mon_env`).
-2. Installation de la dépendance Ivy :
-   ```cmd
-   .\mon_env\Scripts\python.exe -m pip install ivy-python
-   ```
-3. Fichiers requis dans le dossier du projet :
-   * `app.py`
-   * `ndollar.py`
-   * `multimodal.grxml`
-   * `sra5.exe`
-   * `ppilot5.exe`
-   * `ivyprobe.py`
+- Pour créer une forme, dites par exemple « Crée une forme rouge », tracez un
+  cercle, un rectangle, un triangle ou un losange dans la zone de dessin, puis
+  cliquez sur sa position dans la palette.
+- Pour déplacer une forme, dites « Déplace cette forme ici », sélectionnez-la
+  dans la palette, puis cliquez sur sa nouvelle position.
+- Pour la supprimer, dites « Efface cet objet », puis sélectionnez la forme.
 
----
+Les couleurs disponibles par la voix sont rouge, vert, bleu, orange, jaune,
+violet, rose, noir, blanc, gris, marron et turquoise. Plusieurs conjugaisons
+et formulations sont acceptées. Un microphone est requis pour la voix ;
+gestes et clics restent disponibles sans reconnaissance vocale.
 
-## 🚀 Procédure de Lancement (4 Terminaux)
+## Mode développement
 
-Ouvrez **4 terminaux distincts** et placez-vous dans le répertoire racine du projet pour chacun d'eux (`cd chemin\vers\TP_final`).
+Depuis ce dossier, avec Python, Tk et Ivy installés :
 
-### 🛠️ Terminal 1 : Bus Monitoring (IvyProbe)
-Permet de visualiser en temps réel l'ensemble des messages transitant sur le bus logiciel Ivy.
-```cmd
-.\mon_env\Scripts\python.exe ivyprobe.py
+```bat
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install ivy-python==4.0
+.\.venv\Scripts\python.exe app.py
 ```
 
-### 🗣️ Terminal 2 : Synthèse Vocale (PPilot5)
-Gère le retour vocal (feedback audio) du système via Microsoft Hortense.
-```cmd
-.\ppilot5.exe -b 127.255.255.255:2010 -r Hortense -o "Microsoft Hortense"
+Dans un second terminal, démarrez SRA5 pour relier la reconnaissance vocale à
+l'application :
+
+```bat
+.\sra5.exe -b 127.255.255.255:2010 -g multimodal.grxml -p on
 ```
 
-### 🎙️ Terminal 3 : Reconnaissance Vocale (SRA5)
-Capture la voix depuis le microphone et traduit les commandes selon la grammaire XML.
-```cmd
-.\sra5.exe -g multimodal.grxml
-```
+IvyProbe est facultatif pour le diagnostic. PPilot5 est un moteur de synthèse
+vocale séparé et n'est pas appelé automatiquement par l'application.
 
-### 🖥️ Terminal 4 : Application Principale (Tkinter & Fusion)
-Lance l'interface graphique (palette + zone de dessin $N$-Dollar) et la machine à états de fusion multimodale.
-```cmd
-.\mon_env\Scripts\python.exe app.py
-```
-
----
-
-## 🎯 Guide d'Utilisation
-
-Une fois les 4 terminaux actifs :
-
-* **Créer une forme** :
-  1. Prononcez *"Créer"* dans le micro (capture dans le Terminal 3).
-  2. Tracez une forme (*cercle*, *rectangle*, *triangle*, *losange*) dans le cadre de dessin noir en bas de l'IHM.
-  3. Cliquez à l'endroit désiré sur la palette bleue en haut.
-
-* **Déplacer une forme** :
-  1. Prononcez *"Déplacer"*.
-  2. Cliquez sur l'objet à déplacer sur la palette.
-  3. Cliquez sur le nouvel emplacement cible.
-
-* **Supprimer une forme** :
-  1. Prononcez *"Supprimer"*.
-  2. Cliquez sur l'objet à retirer de la palette.
+Pour reconstruire l'exécutable autonome et lancer les tests, consultez
+[`code_source/README.md`](../README.md).
