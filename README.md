@@ -3,6 +3,9 @@
 Application Windows de dessin qui combine gestes, commandes vocales et clics
 pour créer, déplacer et supprimer des formes.
 
+Réalisée par **Léo AHMED MUSHTAQ** et **Abdelhakim HAYATE** dans le cadre du
+[sujet de TP](https://github.com/truillet/upssitech/blob/master/SRI/5A/IHM/TP/lab3-5_fusion.md).
+
 ## Lancer l'application
 
 Double-cliquez sur [`executable_windows\PaletteMultimodale.exe`](executable_windows/PaletteMultimodale.exe).
