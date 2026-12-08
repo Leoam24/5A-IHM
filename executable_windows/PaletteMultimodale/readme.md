@@ -55,16 +55,18 @@ Lance l'interface graphique (palette + zone de dessin $N$-Dollar) et la machine 
 
 Une fois les 4 terminaux actifs :
 
+Les commandes acceptent plusieurs conjugaisons et formulations. Par exemple : *"Je veux créer une forme rouge"*, *"Dessinez une forme en bleu"*, *"Déplace cette forme ici"* ou *"Efface l'objet, s'il te plaît"*. Couleurs vocales : rouge, vert, bleu, orange, jaune, violet, rose, noir, blanc, gris, marron et turquoise. Elles peuvent aussi être dites séparément. La voix choisit l'action et la couleur ; les gestes et les clics restent nécessaires pour dessiner, sélectionner et placer les formes.
+
 * **Créer une forme** :
-  1. Prononcez *"Créer"* dans le micro (capture dans le Terminal 3).
+  1. Prononcez une commande comme *"Créer une forme"* ou *"Je veux dessiner une forme rouge"* dans le micro (capture dans le Terminal 3).
   2. Tracez une forme (*cercle*, *rectangle*, *triangle*, *losange*) dans le cadre de dessin noir en bas de l'IHM.
   3. Cliquez à l'endroit désiré sur la palette bleue en haut.
 
 * **Déplacer une forme** :
-  1. Prononcez *"Déplacer"*.
+  1. Prononcez une commande comme *"Déplace cette forme ici"*.
   2. Cliquez sur l'objet à déplacer sur la palette.
   3. Cliquez sur le nouvel emplacement cible.
 
 * **Supprimer une forme** :
-  1. Prononcez *"Supprimer"*.
+  1. Prononcez une commande comme *"Supprime cet objet"* ou *"Efface la forme"*.
   2. Cliquez sur l'objet à retirer de la palette.

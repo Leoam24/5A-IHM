@@ -3,6 +3,7 @@ import pickle
 import sys
 import time
 import math
+import re
 import tkinter as tk
 
 import socket
@@ -34,6 +35,15 @@ COULEURS_MAP = {
     "rouge": "#E74C3C",
     "vert": "#2ECC71",
     "bleu": "#3498DB",
+    "orange": "#E67E22",
+    "jaune": "#F1C40F",
+    "violet": "#8E44AD",
+    "rose": "#E84393",
+    "noir": "#17202A",
+    "blanc": "#F8F9F9",
+    "gris": "#7F8C8D",
+    "marron": "#8E5B3A",
+    "turquoise": "#1ABC9C",
     "defaut": "#95A5A6"
 }
 
@@ -48,7 +58,7 @@ class FusionEngine:
         self.etat = "S0"          # Repos
         self.action = None        # CREER, DEPLACER, SUPPRIMER
         self.forme = None         # rectangle, cercle, triangle, losange
-        self.couleur = "defaut"   # rouge, vert, bleu, defaut
+        self.couleur = "defaut"
         self.target_id = None     # ID de la forme sélectionnée
         self.pos_x = None
         self.pos_y = None
@@ -249,25 +259,42 @@ def on_parole(agent, *args):
 
     texte_brut = args[0]
     texte = normaliser_texte(texte_brut)
+    mots = set(re.findall(r"[a-z]+", texte))
     print(f"[DEBUG SRA5 REÇU] '{texte}'")
 
     action_trouvee = False
 
     # 1. DÉTECTION DE L'ACTION
-    if any(k in texte for k in ["supprimer", "supprime", "effacer", "enlever", "retirer"]):
+    if mots.intersection({
+        "supprimer", "supprime", "supprimes", "supprimez",
+        "effacer", "efface", "effaces", "effacez",
+        "enlever", "enleve", "enleves", "enlevez",
+        "retirer", "retire", "retires", "retirez",
+    }):
         fusion.action = "SUPPRIMER"
         fusion.etat = "S3"
         action_trouvee = True
         lbl_parole_info.config(text="Parole SRA5 : \"supprimer\"", fg="#9B59B6")
 
-    elif any(k in texte for k in ["creer", "cree", "dessine", "ajoute", "ajouter"]):
+    elif mots.intersection({
+        "creer", "cree", "crees", "creez", "creons",
+        "dessiner", "dessine", "dessines", "dessinez", "dessinons",
+        "ajouter", "ajoute", "ajoutes", "ajoutez", "ajoutons",
+        "faire", "fais", "fait", "faites", "faisons",
+    }):
         fusion.action = "CREER"
         if fusion.etat == "S0":
             fusion.etat = "S2"
         action_trouvee = True
         lbl_parole_info.config(text="Parole SRA5 : \"creer\"", fg="#9B59B6")
 
-    elif any(k in texte for k in ["deplacer", "deplace", "bouger", "bouge", "mets", "met"]):
+    elif mots.intersection({
+        "deplacer", "deplace", "deplaces", "deplacez", "deplacons",
+        "bouger", "bouge", "bouges", "bougez", "bougeons",
+        "mettre", "mets", "met", "mettez", "mettons",
+        "placer", "place", "places", "placez",
+        "poser", "pose", "poses", "posez",
+    }):
         fusion.action = "DEPLACER"
         if fusion.etat == "S0":
             fusion.etat = "S1"
@@ -277,16 +304,37 @@ def on_parole(agent, *args):
         lbl_parole_info.config(text="Parole SRA5 : \"deplacer\"", fg="#9B59B6")
 
     # 2. DÉTECTION DE LA COULEUR
-    for c in ["rouge", "vert", "bleu"]:
-        if c in texte:
-            fusion.couleur = c
-            if fusion.etat == "S2":
-                fusion.etat = "S5"
-            elif fusion.etat == "S4":
-                fusion.etat = "S6"
+    couleur = next((c for c, variantes in (
+        ("rouge", {"rouge", "rouges"}),
+        ("vert", {"vert", "verte", "verts", "vertes"}),
+        ("bleu", {"bleu", "bleue", "bleus", "bleues"}),
+        ("orange", {"orange", "oranges"}),
+        ("jaune", {"jaune", "jaunes"}),
+        ("violet", {"violet", "violets", "violette", "violettes"}),
+        ("rose", {"rose", "roses"}),
+        ("noir", {"noir", "noirs", "noire", "noires"}),
+        ("blanc", {"blanc", "blancs", "blanche", "blanches"}),
+        ("gris", {"gris", "grise", "grises"}),
+        ("marron", {"marron", "marrons"}),
+        ("turquoise", {"turquoise", "turquoises"}),
+    ) if mots.intersection(variantes)), None)
+    if couleur is None and (
+        "defaut" in mots
+        or ("cette" in mots and "couleur" in mots)
+        or ("couleur" in mots and "habituelle" in mots)
+    ):
+        couleur = "defaut"
+
+    couleur_trouvee = couleur is not None
+    if couleur_trouvee:
+        fusion.couleur = couleur
+        if fusion.etat == "S2":
+            fusion.etat = "S5"
+        elif fusion.etat == "S4":
+            fusion.etat = "S6"
 
     # Lancement du timer seulement si une action/couleur valide est reconnue
-    if action_trouvee or fusion.couleur != "defaut":
+    if action_trouvee or couleur_trouvee:
         fusion.start_timer()
         fusion.verifier_et_executer()
 

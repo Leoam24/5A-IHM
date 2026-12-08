@@ -1,115 +1,167 @@
 <?xml version="1.0" encoding="utf-8"?>
 <grammar version="1.0" xml:lang="fr-FR" mode="voice" root="commande" xmlns="http://www.w3.org/2001/06/grammar" tag-format="semantics/1.0">
 
-  <!-- Règle principale -->
   <rule id="commande" scope="public">
     <one-of>
-      <item> <ruleref uri="#action_creer"/> <tag> out = rules.action_creer; </tag> </item>
-      <item> <ruleref uri="#action_deplacer"/> <tag> out = rules.action_deplacer; </tag> </item>
-      <item> <ruleref uri="#action_supprimer"/> <tag> out = rules.action_supprimer; </tag> </item>
-      <item> <ruleref uri="#couleur"/> <tag> out = rules.couleur; </tag> </item>
-      <item> <ruleref uri="#designation"/> <tag> out = rules.designation; </tag> </item>
+      <item><ruleref uri="#action_creer"/><tag>out = rules.action_creer;</tag></item>
+      <item><ruleref uri="#action_deplacer"/><tag>out = rules.action_deplacer;</tag></item>
+      <item><ruleref uri="#action_supprimer"/><tag>out = rules.action_supprimer;</tag></item>
+      <item><ruleref uri="#couleur"/><tag>out = rules.couleur;</tag></item>
+      <item><ruleref uri="#designation"/><tag>out = rules.designation;</tag></item>
     </one-of>
   </rule>
 
-  <!-- Règle de création -->
   <rule id="action_creer">
-    <one-of>
-      <item> créer </item>
-      <item> crée </item>
-      <item> dessiner </item>
-      <item> dessine </item>
-      <item> ajoute </item>
-      <item> ajouter </item>
-    </one-of>
-    <tag> out = "creer"; </tag>
-
-    <!-- Mots ignorés optionnels (déterminants / mots génériques) -->
-    <item repeat="0-1">
-      <ruleref uri="#mots_ignores"/>
-    </item>
-
-    <!-- Couleur optionnelle -->
-    <item repeat="0-1">
-      <ruleref uri="#couleur"/>
-      <tag> out = out + " " + rules.couleur; </tag>
-    </item>
+    <item repeat="0-1"><ruleref uri="#intention"/></item>
+    <ruleref uri="#verbe_creer"/>
+    <item repeat="0-1"><ruleref uri="#clitique"/></item>
+    <item repeat="0-1"><ruleref uri="#mots_objet"/></item>
+    <tag>out = "creer";</tag>
+    <item repeat="0-1"><ruleref uri="#couleur"/><tag>out = out + " " + rules.couleur;</tag></item>
+    <item repeat="0-1"><ruleref uri="#mots_objet"/></item>
+    <item repeat="0-1"><ruleref uri="#politesse"/></item>
   </rule>
 
-  <!-- Mots de liaison à accepter mais ignorer dans le résultat -->
-  <rule id="mots_ignores">
-    <item repeat="0-1">
-      <one-of>
-        <item> un </item>
-        <item> une </item>
-        <item> le </item>
-        <item> la </item>
-        <item> ce </item>
-        <item> cette </item>
-      </one-of>
-    </item>
-    <item repeat="0-1">
-      <one-of>
-        <item> objet </item>
-        <item> élément </item>
-        <item> truc </item>
-        <item> forme </item>
-      </one-of>
-    </item>
-  </rule>
-
-  <!-- Règle de déplacement -->
   <rule id="action_deplacer">
-    <one-of>
-      <item> deplacer </item>
-      <item> deplace </item>
-      <item> bouger </item>
-      <item> bouge </item>
-      <item> mets </item>
-      <item> mets ça </item>
-    </one-of>
-    <tag> out = "deplacer"; </tag>
+    <item repeat="0-1"><ruleref uri="#intention"/></item>
+    <ruleref uri="#verbe_deplacer"/>
+    <item repeat="0-1"><ruleref uri="#clitique"/></item>
+    <tag>out = "deplacer";</tag>
+    <item repeat="0-1"><ruleref uri="#reference_objet"/></item>
+    <item repeat="0-1"><ruleref uri="#destination"/></item>
+    <item repeat="0-1"><ruleref uri="#politesse"/></item>
   </rule>
 
-  <!-- Règle de suppression -->
   <rule id="action_supprimer">
-    <one-of>
-      <item> supprimer </item>
-      <item> supprime </item>
-      <item> effacer </item>
-      <item> enlever </item>
-      <item> retirer </item>
-    </one-of>
-    <tag> out = "supprimer"; </tag>
+    <item repeat="0-1"><ruleref uri="#intention"/></item>
+    <ruleref uri="#verbe_supprimer"/>
+    <item repeat="0-1"><ruleref uri="#clitique"/></item>
+    <tag>out = "supprimer";</tag>
+    <item repeat="0-1"><ruleref uri="#reference_objet"/></item>
+    <item repeat="0-1"><ruleref uri="#politesse"/></item>
   </rule>
 
-  <!-- Couleurs supportées -->
-  <rule id="couleur">
-    <!-- Préfixes ignorés avant la couleur -->
+  <rule id="intention">
+    <one-of>
+      <item>je veux</item>
+      <item>je voudrais</item>
+      <item>j'aimerais</item>
+      <item>je</item>
+      <item>on va</item>
+      <item>je vais</item>
+      <item>nous allons</item>
+      <item>peux-tu</item>
+      <item>peux tu</item>
+      <item>tu peux</item>
+      <item>pourrais-tu</item>
+      <item>pourrais tu</item>
+    </one-of>
+  </rule>
+
+  <rule id="clitique">
+    <one-of>
+      <item>moi</item><item>le</item><item>la</item><item>les</item><item>ça</item>
+    </one-of>
+  </rule>
+
+  <rule id="verbe_creer">
+    <one-of>
+      <item>créer</item><item>crée</item><item>crées</item><item>créez</item><item>créons</item>
+      <item>dessiner</item><item>dessine</item><item>dessines</item><item>dessinez</item><item>dessinons</item>
+      <item>ajouter</item><item>ajoute</item><item>ajoutes</item><item>ajoutez</item><item>ajoutons</item>
+      <item>faire</item><item>fais</item><item>fait</item><item>faites</item><item>faisons</item>
+    </one-of>
+  </rule>
+
+  <rule id="verbe_deplacer">
+    <one-of>
+      <item>déplacer</item><item>déplace</item><item>déplaces</item><item>déplacez</item><item>déplaçons</item>
+      <item>bouger</item><item>bouge</item><item>bouges</item><item>bougez</item><item>bougeons</item>
+      <item>mettre</item><item>mets</item><item>met</item><item>mettez</item><item>mettons</item>
+      <item>placer</item><item>place</item><item>places</item><item>placez</item>
+      <item>poser</item><item>pose</item><item>poses</item><item>posez</item>
+    </one-of>
+  </rule>
+
+  <rule id="verbe_supprimer">
+    <one-of>
+      <item>supprimer</item><item>supprime</item><item>supprimes</item><item>supprimez</item>
+      <item>effacer</item><item>efface</item><item>effaces</item><item>effacez</item>
+      <item>enlever</item><item>enlève</item><item>enlèves</item><item>enlevez</item>
+      <item>retirer</item><item>retire</item><item>retires</item><item>retirez</item>
+    </one-of>
+  </rule>
+
+  <rule id="mots_objet">
     <item repeat="0-1">
       <one-of>
-        <item> de la couleur </item>
-        <item> de couleur </item>
-        <item> en </item>
+        <item>un</item><item>une</item><item>le</item><item>la</item><item>les</item>
+        <item>ce</item><item>cet</item><item>cette</item><item>mon</item><item>ma</item>
       </one-of>
     </item>
     <one-of>
-      <item> rouge <tag> out = "rouge"; </tag> </item>
-      <item> vert <tag> out = "vert"; </tag> </item>
-      <item> verte <tag> out = "vert"; </tag> </item>
-      <item> bleu <tag> out = "bleu"; </tag> </item>
-      <item> bleue <tag> out = "bleu"; </tag> </item>
-      <item> de cette couleur <tag> out = "defaut"; </tag> </item>
+      <item>forme</item><item>objet</item><item>élément</item><item>dessin</item>
+      <item>figure</item><item>truc</item><item>cercle</item><item>rond</item>
+      <item>rectangle</item><item>triangle</item><item>losange</item><item>ça</item><item>cela</item>
     </one-of>
   </rule>
 
-  <!-- Désignations déictiques -->
+  <rule id="reference_objet">
+    <one-of>
+      <item><ruleref uri="#mots_objet"/></item>
+      <item>l'objet</item><item>l'élément</item><item>cette forme</item>
+      <item>cet objet</item><item>ce dessin</item><item>ça</item><item>cela</item>
+      <item>celui-ci</item><item>celui ci</item>
+    </one-of>
+  </rule>
+
+  <rule id="destination">
+    <one-of>
+      <item>ici</item><item>là</item><item>là-bas</item>
+      <item>à cet endroit</item><item>à cette position</item><item>à cet emplacement</item>
+    </one-of>
+  </rule>
+
+  <rule id="politesse">
+    <one-of>
+      <item>s'il te plaît</item><item>s'il vous plaît</item>
+      <item>merci</item><item>maintenant</item>
+    </one-of>
+  </rule>
+
+  <rule id="couleur">
+    <item repeat="0-1">
+      <one-of>
+        <item>en</item><item>de couleur</item><item>de la couleur</item>
+        <item>avec la couleur</item><item>avec une couleur</item>
+      </one-of>
+    </item>
+    <one-of>
+      <item><one-of><item>rouge</item><item>rouges</item></one-of><tag>out = "rouge";</tag></item>
+      <item><one-of><item>vert</item><item>verte</item><item>verts</item><item>vertes</item></one-of><tag>out = "vert";</tag></item>
+      <item><one-of><item>bleu</item><item>bleue</item><item>bleus</item><item>bleues</item></one-of><tag>out = "bleu";</tag></item>
+      <item><one-of><item>orange</item><item>oranges</item></one-of><tag>out = "orange";</tag></item>
+      <item><one-of><item>jaune</item><item>jaunes</item></one-of><tag>out = "jaune";</tag></item>
+      <item><one-of><item>violet</item><item>violets</item><item>violette</item><item>violettes</item></one-of><tag>out = "violet";</tag></item>
+      <item><one-of><item>rose</item><item>roses</item></one-of><tag>out = "rose";</tag></item>
+      <item><one-of><item>noir</item><item>noirs</item><item>noire</item><item>noires</item></one-of><tag>out = "noir";</tag></item>
+      <item><one-of><item>blanc</item><item>blancs</item><item>blanche</item><item>blanches</item></one-of><tag>out = "blanc";</tag></item>
+      <item><one-of><item>gris</item><item>grise</item><item>grises</item></one-of><tag>out = "gris";</tag></item>
+      <item><one-of><item>marron</item><item>marrons</item></one-of><tag>out = "marron";</tag></item>
+      <item><one-of><item>turquoise</item><item>turquoises</item></one-of><tag>out = "turquoise";</tag></item>
+      <item>par défaut<tag>out = "defaut";</tag></item>
+      <item>de cette couleur<tag>out = "defaut";</tag></item>
+      <item>la couleur habituelle<tag>out = "defaut";</tag></item>
+    </one-of>
+  </rule>
+
   <rule id="designation">
     <one-of>
-      <item> ici <tag> out = "ici"; </tag> </item>
-      <item> là <tag> out = "la"; </tag> </item>
-      <item> cet endroit <tag> out = "endroit"; </tag> </item>
-      <item> cet objet <tag> out = "objet"; </tag> </item>
+      <item>ici<tag>out = "ici";</tag></item>
+      <item>là<tag>out = "la";</tag></item>
+      <item>là-bas<tag>out = "la";</tag></item>
+      <item>cet endroit<tag>out = "endroit";</tag></item>
+      <item>cet objet<tag>out = "objet";</tag></item>
     </one-of>
   </rule>
 
